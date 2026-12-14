@@ -1,2 +1,0 @@
-"""Replaceable infrastructure adapters."""
-
