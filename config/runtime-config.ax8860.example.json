@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "active_model_id": "qwen3-5-9b",
+  "models": [
+    {
+      "id": "qwen3-5-9b",
+      "name": "AX8860 Qwen3.5-9B",
+      "provider": "openai_compatible",
+      "model": "qwen3.5-9b",
+      "base_url": "http://127.0.0.1:8085/v1",
+      "api_key_env": "",
+      "temperature": 0.1,
+      "max_tokens": 4096,
+      "timeout_seconds": 300,
+      "max_steps": 5,
+      "planning_mode": "tool_call",
+      "disable_thinking": true,
+      "stop": [],
+      "model_call_timeout_seconds": 300,
+      "tool_call_timeout_seconds": 120,
+      "turn_timeout_seconds": 600
+    }
+  ],
+  "mcp_servers": [],
+  "plugins": []
+}

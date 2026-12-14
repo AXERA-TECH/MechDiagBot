@@ -4,8 +4,8 @@ import json
 import unittest
 from unittest import mock
 
-from cat_assistant.adapters.model import OpenAICompatibleModel, _usage_view
-from cat_assistant.domain.models import ChatMessage
+from mechdiagbot.adapters.model import OpenAICompatibleModel, _usage_view
+from mechdiagbot.domain.models import ChatMessage
 
 
 class UsageViewTests(unittest.TestCase):

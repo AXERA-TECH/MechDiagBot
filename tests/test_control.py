@@ -3,12 +3,12 @@ from __future__ import annotations
 import dataclasses
 import unittest
 
-from cat_assistant.adapters.capabilities import MachineControlProvider
-from cat_assistant.adapters.control import SimulatedMachineControl
-from cat_assistant.adapters.telemetry import InMemoryTelemetry, demo_snapshot
-from cat_assistant.application.capabilities import CapabilityExecutionContext
-from cat_assistant.domain.models import Utterance
-from cat_assistant.domain.plans import TaskStep
+from mechdiagbot.adapters.capabilities import MachineControlProvider
+from mechdiagbot.adapters.control import SimulatedMachineControl
+from mechdiagbot.adapters.telemetry import InMemoryTelemetry, demo_snapshot
+from mechdiagbot.application.capabilities import CapabilityExecutionContext
+from mechdiagbot.domain.models import Utterance
+from mechdiagbot.domain.plans import TaskStep
 
 
 def _context(machine):

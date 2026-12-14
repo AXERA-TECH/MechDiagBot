@@ -5,45 +5,45 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
-from cat_assistant.adapters.capabilities import (
+from mechdiagbot.adapters.capabilities import (
     MachineControlProvider,
     VerificationProvider,
     builtin_capability_providers,
 )
-from cat_assistant.adapters.control import SimulatedMachineControl
-from cat_assistant.adapters.events import InMemoryEventStore
-from cat_assistant.adapters.knowledge import InMemoryKnowledge, demo_documents
-from cat_assistant.adapters.memory import InMemoryMemoryStore, InMemorySessionStore
-from cat_assistant.adapters.model import DemoRuleBasedModel
-from cat_assistant.adapters.telemetry import InMemoryTelemetry, demo_snapshots
-from cat_assistant.adapters.tools import MachineStatusTool, ManualSearchTool
-from cat_assistant.application.approvals import (
+from mechdiagbot.adapters.control import SimulatedMachineControl
+from mechdiagbot.adapters.events import InMemoryEventStore
+from mechdiagbot.adapters.knowledge import InMemoryKnowledge, demo_documents
+from mechdiagbot.adapters.memory import InMemoryMemoryStore, InMemorySessionStore
+from mechdiagbot.adapters.model import DemoRuleBasedModel
+from mechdiagbot.adapters.telemetry import InMemoryTelemetry, demo_snapshots
+from mechdiagbot.adapters.tools import MachineStatusTool, ManualSearchTool
+from mechdiagbot.application.approvals import (
     ConfirmationKind,
     is_standalone_cancel,
     is_standalone_confirmation,
     parse_confirmation,
 )
-from cat_assistant.application.capabilities import CapabilityRegistry
-from cat_assistant.application.context import ContextBuilder
-from cat_assistant.application.events import EventRecorder
-from cat_assistant.application.intent import ControlIntent, control_command
-from cat_assistant.application.loop import AgentLoop
-from cat_assistant.application.orchestration import (
+from mechdiagbot.application.capabilities import CapabilityRegistry
+from mechdiagbot.application.context import ContextBuilder
+from mechdiagbot.application.events import EventRecorder
+from mechdiagbot.application.intent import ControlIntent, control_command
+from mechdiagbot.application.loop import AgentLoop
+from mechdiagbot.application.orchestration import (
     PlanExecutor,
     PolicyEngine,
     RuleBasedTaskPlanner,
     TaskOrchestrator,
 )
-from cat_assistant.application.query import DeterministicQueryService
-from cat_assistant.application.runner import BoundedAgentRunner
-from cat_assistant.application.tools import ToolRegistry
-from cat_assistant.domain.models import (
+from mechdiagbot.application.query import DeterministicQueryService
+from mechdiagbot.application.runner import BoundedAgentRunner
+from mechdiagbot.application.tools import ToolRegistry
+from mechdiagbot.domain.models import (
     ControlOutcome,
     MachineSnapshot,
     ResponseCategory,
     Utterance,
 )
-from cat_assistant.domain.plans import TaskPlan, TaskStep
+from mechdiagbot.domain.plans import TaskPlan, TaskStep
 
 
 FIXED_NOW = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
@@ -73,7 +73,7 @@ def make_app(*, ttl: float = 300.0, clock=None):
         context_builder=context_builder,
         machine_control=SimulatedMachineControl(telemetry),
     ):
-        capabilities.register(provider, owner="cat.core")
+        capabilities.register(provider, owner="mechdiagbot.core")
     executor = PlanExecutor(
         capabilities, PolicyEngine(), events, telemetry=telemetry
     )

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f6f9" />
+    <title>MechDiagBot · 调试控制台</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+    <div class="app-shell">
+      <!-- 侧边导航 -->
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-text">
+            <b>MechDiagBot</b>
+          </span>
+        </div>
+
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-item active" data-view="console" aria-label="工作台 · 通用助手" title="点击切换到未接入设备的通用助手" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4z"/><path d="M8 20h8"/><path d="M7 9l3 2.5L7 14"/><path d="M13 14h4"/></svg>
+            <span>工作台</span>
+          </button>
+          <button class="nav-item" data-view="capabilities" aria-label="能力目录">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+            <span>能力目录</span>
+          </button>
+          <button class="nav-item" data-view="settings" aria-label="运行时配置">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M12 5v14"/><path d="M18 5v14"/><circle cx="6" cy="9" r="2"/><circle cx="12" cy="14" r="2"/><circle cx="18" cy="8" r="2"/></svg>
+            <span>运行时配置</span>
+          </button>
+          <button class="nav-item" data-view="audit" aria-label="审计日志">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6"/><path d="M9 15h6"/><path d="M9 7h3"/></svg>
+            <span>审计日志</span>
+          </button>
+        </nav>
+
+        <div class="nav-group">
+          <div class="nav-group-label">设备 <span id="machine-total" class="nav-count">0</span></div>
+          <div id="machine-switcher" class="machine-switcher" role="listbox" aria-label="选择设备">
+            <div class="switcher-empty">加载设备…</div>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- 主区 -->
+      <div class="main">
+        <!-- 全局设备状态条 -->
+        <header class="statusbar">
+          <div class="sb-machine">
+            <span id="q-avatar" class="sb-avatar" aria-hidden="true"></span>
+            <span class="sb-id">
+              <b id="q-model">未接入设备</b>
+              <code id="q-id">请选择左侧设备</code>
+            </span>
+          </div>
+          <div class="sb-metrics">
+            <div class="sb-metric"><span>工况</span><b id="q-state">—</b></div>
+            <div class="sb-metric"><span>发动机</span><b id="q-engine">—</b></div>
+            <div class="sb-metric"><span>燃油</span><b id="q-fuel">—</b></div>
+            <div class="sb-metric sb-metric-fault"><span>活动故障</span><b id="q-fault">—</b></div>
+          </div>
+          <div class="sb-actions">
+            <span class="conn" id="conn-status"><i></i>本地调试</span>
+            <button class="icon-btn" id="refresh-btn" title="刷新" aria-label="刷新">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.9 4.5"/><path d="M20 5v6h-6"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="views" id="main-content" tabindex="-1">
+          <!-- ===== 工作台 ===== -->
+          <section id="view-console" class="view active" aria-labelledby="console-title">
+            <div class="console-grid">
+              <section class="card conversation-card">
+                <div class="card-head">
+                  <div class="card-title"><h1 id="console-title">工作台</h1></div>
+                </div>
+                <div class="session-bar">
+                  <div class="session-picker">
+                    <button type="button" class="session-toggle" id="session-toggle" aria-haspopup="listbox" aria-expanded="false" disabled>
+                      <span class="session-dot" aria-hidden="true"></span>
+                      <span class="session-name" id="session-name">通用对话</span>
+                      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="session-menu" id="session-menu" role="listbox" aria-label="会话列表" hidden></div>
+                  </div>
+                  <button type="button" class="ghost-btn new-session-btn" id="new-session-btn" disabled>＋ 新会话</button>
+                  <button type="button" class="ghost-btn danger new-session-btn" id="delete-session-btn" title="删除当前会话及历史" disabled>清空会话</button>
+                </div>
+                <div id="conversation" class="conversation" aria-live="polite">
+                  <div class="empty-state">
+                    <span class="empty-glyph" aria-hidden="true"></span>
+                    <b>尚未接入设备</b>
+                    <span>可直接进行通用问答；接入左侧设备后可查询实时状态、故障诊断与设备操作。</span>
+                  </div>
+                </div>
+                <form id="turn-form" class="composer" aria-describedby="turn-form-error">
+                  <label class="visually-hidden" for="turn-input">输入查询、诊断或设备操作请求</label>
+                  <div class="composer-box">
+                    <textarea id="turn-input" name="command" rows="1" maxlength="2000"
+                      autocomplete="off"
+                      placeholder="输入通用问题…"></textarea>
+                    <div class="composer-foot">
+                      <span class="composer-hint" id="composer-hint">Enter 发送 · Shift + Enter 换行 · 点击麦克风开启语音对话</span>
+                      <div class="composer-actions">
+                        <button type="button" class="ghost-btn voice-btn" id="voice-btn" title="开启语音对话" aria-label="开启语音对话" aria-pressed="false" hidden>
+                          <svg class="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+                        </button>
+                        <button type="button" class="ghost-btn cancel-btn" id="turn-cancel" hidden>停止</button>
+                        <button type="submit" class="send-btn" id="turn-submit" aria-label="发送">
+                          <span class="button-label visually-hidden">执行任务</span>
+                          <svg class="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6"/><path d="M6 12l6-6 6 6"/></svg>
+                          <svg class="i-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-6.4 2.6"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <p id="turn-form-error" class="form-error" role="alert" tabindex="-1" hidden></p>
+                </form>
+              </section>
+
+              <aside class="card trace-card">
+                <div class="card-head">
+                  <div class="card-title"><h2>执行流水线</h2></div>
+                </div>
+
+                <div class="trace-body" id="trace-body">
+                  <div class="trace-block">
+                    <div class="block-label">任务阶段</div>
+                    <ol id="plan-steps" class="plan-steps"><li class="muted">暂无阶段</li></ol>
+                  </div>
+                  <div class="trace-block">
+                    <div class="block-label">能力链</div>
+                    <div id="cap-chain" class="cap-chain"><span class="muted">—</span></div>
+                  </div>
+                  <div class="trace-block">
+                    <div class="block-label">产物 <span id="artifact-count" class="count-pill">0</span></div>
+                    <div id="artifact-list" class="artifact-list"><span class="muted">暂无产物</span></div>
+                  </div>
+                  <div class="trace-block">
+                    <div class="block-label">知识来源</div>
+                    <div id="source-list" class="source-list"><span class="muted">暂无来源</span></div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- ===== 设备状态 ===== -->
+          <section id="view-machine" class="view" aria-labelledby="machine-title" hidden>
+            <div class="view-head">
+              <div><h1 id="machine-title">设备状态</h1></div>
+              <span class="muted">采集于 <b id="m-captured">—</b></span>
+            </div>
+            <div class="machine-grid">
+              <section class="card machine-hero">
+                <div class="hero-top">
+                  <div>
+                    <div class="hero-model" id="m-model">—</div>
+                    <div class="hero-serial">S/N <code id="m-serial" translate="no">—</code> · <code id="m-id" translate="no">—</code></div>
+                  </div>
+                  <div class="state-pill" id="m-state-pill"><span></span><b id="m-state">—</b></div>
+                </div>
+                <div class="fuel-wrap">
+                  <div class="fuel-head"><span>燃油</span><b id="m-fuel">—</b></div>
+                  <div class="fuel-track"><i id="m-fuel-bar"></i></div>
+                </div>
+                <div class="metric-grid">
+                  <div class="metric"><span>发动机</span><b id="m-engine">—</b></div>
+                  <div class="metric"><span>累计小时</span><b id="m-hours">—</b></div>
+                  <div class="metric"><span>距下次保养</span><b id="m-service">—</b></div>
+                  <div class="metric"><span>故障码数</span><b id="m-fault-count">—</b></div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head"><div class="card-title"><h2>活动故障码</h2></div></div>
+                <div id="fault-list" class="fault-list"><span class="muted">加载中…</span></div>
+              </section>
+
+              <section class="card facts-card">
+                  <div class="card-head"><div class="card-title"><h2>设备信息</h2></div></div>
+                <div id="facts-list" class="facts-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- ===== 能力目录 ===== -->
+          <section id="view-capabilities" class="view" aria-labelledby="capabilities-title" hidden>
+            <div class="view-head">
+              <div><h1 id="capabilities-title">能力目录</h1></div>
+            </div>
+            <div class="cap-sections">
+              <section class="card">
+                  <div class="card-head"><div class="card-title"><h2>能力</h2></div><span class="count-badge" id="cap-count">0</span></div>
+                <div id="capability-list" class="tile-list"></div>
+              </section>
+              <div class="cap-two">
+                <section class="card">
+                  <div class="card-head"><div class="card-title"><h2>工具</h2></div><span class="count-badge" id="tool-count">0</span></div>
+                  <div id="tool-list" class="tile-list"></div>
+                </section>
+                <section class="card">
+                  <div class="card-head"><div class="card-title"><h2>插件</h2></div><span class="count-badge" id="plugin-runtime-count">0</span></div>
+                  <div id="plugin-runtime-list" class="tile-list"></div>
+                </section>
+              </div>
+              <div class="cap-two">
+                <section class="card">
+                  <div class="card-head"><div class="card-title"><h2>MCP</h2></div><span class="count-badge" id="mcp-count">0</span></div>
+                  <div id="mcp-runtime-list" class="tile-list"></div>
+                </section>
+                <section class="card">
+                  <div class="card-head"><div class="card-title"><h2>技能</h2></div><span class="count-badge">0</span></div>
+                  <div class="empty-card"><b>暂无技能</b></div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== 运行时配置 ===== -->
+          <section id="view-settings" class="view" aria-labelledby="settings-title" hidden>
+            <div class="view-head">
+              <div><h1 id="settings-title">运行时配置</h1></div>
+            </div>
+            <div class="settings-layout">
+              <nav class="settings-tabs" aria-label="配置分类" role="tablist">
+                <button id="tab-model" class="settings-tab active" data-settings="model" role="tab" aria-selected="true" aria-controls="settings-model">模型</button>
+                <button id="tab-mcp" class="settings-tab" data-settings="mcp" role="tab" aria-selected="false" aria-controls="settings-mcp" tabindex="-1">MCP</button>
+                <button id="tab-plugins" class="settings-tab" data-settings="plugins" role="tab" aria-selected="false" aria-controls="settings-plugins" tabindex="-1">插件</button>
+              </nav>
+
+              <div class="settings-panes">
+                <!-- 模型 -->
+                <section id="settings-model" class="settings-pane active" role="tabpanel" aria-labelledby="tab-model">
+                  <div class="pane-head">
+                    <div><h2>模型配置</h2></div>
+                    <button id="add-model-btn" class="primary-btn" type="button">＋ 新建模型</button>
+                  </div>
+
+                  <div class="runtime-strip">
+                    <span>适配器 <b id="runtime-adapter">—</b></span>
+                    <span>状态 <b id="runtime-applied">—</b></span>
+                    <span>规划模式 <b id="runtime-planning">—</b></span>
+                  </div>
+
+                  <div id="model-list" class="profile-row" role="group" aria-label="模型列表"></div>
+
+                  <form id="model-form" class="form" autocomplete="off">
+                    <div class="form-head">
+                      <div class="form-head-copy">
+                        <b id="model-title">—</b>
+                        <span id="model-subtitle" class="muted">—</span>
+                      </div>
+                      <span id="model-status-chip" class="chip chip-neutral">—</span>
+                    </div>
+
+                    <div class="form-section">接入配置</div>
+                    <div class="grid-2">
+                      <label><span>显示名称</span><input id="model-label" name="name" maxlength="60" autocomplete="off" placeholder="边缘小模型" /></label>
+                      <label><span>提供商</span>
+                        <select id="model-provider" name="provider" autocomplete="off">
+                          <option value="demo">Demo(离线规则模型)</option>
+                          <option value="vllm">vLLM</option>
+                          <option value="ollama">Ollama</option>
+                          <option value="openai_compatible">OpenAI Compatible</option>
+                          <option value="axllm">AXLLM</option>
+                        </select>
+                      </label>
+                      <label><span>模型名称</span><input id="model-name" name="model" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Qwen/Qwen3-4B" /></label>
+                      <label><span>Base URL</span><input id="model-base-url" name="base_url" type="url" inputmode="url" maxlength="500" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:8000/v1" /></label>
+                      <label class="col-2"><span>API Key</span><input id="model-api-key" type="password" name="api_key" maxlength="500" autocomplete="off" spellcheck="false" placeholder="sk-..." /></label>
+                    </div>
+
+                    <div class="form-split">
+                      <div>
+                        <div class="form-section">推理参数</div>
+                        <div class="grid-2">
+                          <label><span>规划模式</span>
+                            <select id="model-planning-mode" name="planning_mode" autocomplete="off">
+                              <option value="auto">auto（默认）</option>
+                              <option value="tool_call">tool_call（模型选工具）</option>
+                              <option value="rule">rule（规则编排）</option>
+                            </select>
+                          </label>
+                          <label><span>Temperature</span><input id="model-temperature" name="temperature" type="number" inputmode="decimal" min="0" max="2" step="any" autocomplete="off" /></label>
+                          <label><span>最大输出 Token</span><input id="model-max-tokens" name="max_tokens" type="number" inputmode="numeric" min="1" max="131072" autocomplete="off" /></label>
+                          <label><span>最大工具步数</span><input id="model-max-steps" name="max_steps" type="number" inputmode="numeric" min="1" max="12" autocomplete="off" /></label>
+                          <label class="toggle col-2"><input id="model-disable-thinking" name="disable_thinking" type="checkbox" autocomplete="off" /><span><b>关闭思考 /no_think</b></span></label>
+                        </div>
+                      </div>
+                      <div>
+                        <div class="form-section">超时控制</div>
+                        <div class="grid-2">
+                          <label><span>连接超时（秒）</span><input id="model-timeout" name="timeout_seconds" type="number" inputmode="numeric" min="1" max="600" autocomplete="off" /></label>
+                          <label><span>模型调用超时（秒）</span><input id="model-call-timeout" name="model_call_timeout_seconds" type="number" inputmode="decimal" min="0.1" max="600" step="any" autocomplete="off" /></label>
+                          <label><span>工具调用超时（秒）</span><input id="tool-call-timeout" name="tool_call_timeout_seconds" type="number" inputmode="decimal" min="0.1" max="600" step="any" autocomplete="off" /></label>
+                          <label><span>整轮超时（秒）</span><input id="turn-timeout" name="turn_timeout_seconds" type="number" inputmode="decimal" min="0.1" max="1800" step="any" autocomplete="off" /></label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="form-foot">
+                      <span id="model-save-msg" class="form-msg" role="status" aria-live="polite"></span>
+                      <button type="button" id="activate-model-btn" class="ghost-btn"><span class="button-label">设为当前</span></button>
+                      <button type="button" id="delete-model-btn" class="ghost-btn danger"><span class="button-label">删除</span></button>
+                      <button type="submit" class="primary-btn"><span class="button-label">保存</span></button>
+                    </div>
+                    <p id="model-form-error" class="form-error" role="alert" tabindex="-1" hidden></p>
+                  </form>
+                </section>
+
+                <!-- MCP -->
+                <section id="settings-mcp" class="settings-pane" role="tabpanel" aria-labelledby="tab-mcp" hidden>
+                  <div class="pane-head">
+                    <div><h2>MCP</h2></div>
+                    <button id="add-mcp-btn" class="primary-btn" type="button">＋ 添加</button>
+                  </div>
+                  <div class="notice"><b>仅保存声明</b><span>接入 MCP Host 后才会连接。</span></div>
+                  <div id="mcp-config-list" class="config-list"></div>
+                </section>
+
+                <!-- 插件 -->
+                <section id="settings-plugins" class="settings-pane" role="tabpanel" aria-labelledby="tab-plugins" hidden>
+                  <div class="pane-head">
+                    <div><h2>插件</h2></div>
+                    <button id="add-plugin-btn" class="primary-btn" type="button">＋ 添加插件</button>
+                  </div>
+                  <div class="form-section">运行中 · 内置插件</div>
+                  <div id="builtin-plugin-list" class="config-list"></div>
+                  <div class="form-section">已配置 · 第三方入口</div>
+                  <div id="plugin-config-list" class="config-list"></div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== 审计日志 ===== -->
+          <section id="view-audit" class="view" aria-labelledby="audit-title" hidden>
+            <div class="view-head">
+              <div><h1 id="audit-title">审计日志</h1></div>
+              <div class="audit-tools">
+                <label class="filter-field" for="event-filter"><span>类型</span>
+                  <select id="event-filter" name="event_filter" class="mini-select" autocomplete="off"><option value="">全部</option></select>
+                </label>
+                <button class="ghost-btn" id="audit-refresh">刷新</button>
+              </div>
+            </div>
+            <section class="card">
+              <div id="event-list" class="event-list"></div>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- ===== 对话框:MCP ===== -->
+    <dialog id="mcp-dialog" class="dialog" aria-labelledby="mcp-dialog-title">
+      <form id="mcp-form" method="dialog" autocomplete="off">
+        <div class="dialog-head"><h2 id="mcp-dialog-title">添加 Server</h2><button type="button" class="dialog-x" data-close="mcp-dialog" aria-label="关闭">×</button></div>
+        <input id="mcp-id" name="id" type="hidden" />
+        <div class="grid-2">
+          <label><span>名称</span><input id="mcp-name" name="name" required maxlength="100" autocomplete="off" placeholder="设备知识库" /></label>
+          <label><span>Transport</span><select id="mcp-transport" name="transport" autocomplete="off"><option value="streamable_http">Streamable HTTP</option><option value="sse">SSE</option><option value="stdio">STDIO</option></select></label>
+          <label class="col-2"><span>Endpoint</span><input id="mcp-endpoint" name="endpoint" type="url" inputmode="url" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:9000/mcp" /></label>
+          <label class="col-2"><span>Command</span><input id="mcp-command" name="command" maxlength="500" autocomplete="off" spellcheck="false" placeholder="uvx package-name（仅 STDIO）" /></label>
+          <label class="col-2"><span>Arguments</span><input id="mcp-arguments" name="arguments" autocomplete="off" spellcheck="false" placeholder="--read-only, --machine=cat-306-demo" /></label>
+          <label class="col-2"><span>环境变量名</span><input id="mcp-env-keys" name="env_keys" autocomplete="off" spellcheck="false" placeholder="MCP_TOKEN, MCP_REGION" /></label>
+          <label class="col-2"><span>工具白名单</span><input id="mcp-tools" name="tool_allowlist" value="*" autocomplete="off" spellcheck="false" placeholder="search_manual, get_status" /></label>
+          <label class="toggle col-2"><input id="mcp-enabled" name="enabled" type="checkbox" /><span><b>启用</b></span></label>
+        </div>
+        <p id="mcp-form-error" class="form-error" role="alert" tabindex="-1" hidden></p>
+        <div class="dialog-foot"><button type="button" class="ghost-btn" data-close="mcp-dialog">取消</button><button id="save-mcp-btn" type="submit" class="primary-btn"><span class="button-label">保存 Server</span></button></div>
+      </form>
+    </dialog>
+
+    <!-- ===== 对话框:插件 ===== -->
+    <dialog id="plugin-dialog" class="dialog" aria-labelledby="plugin-dialog-title">
+      <form id="plugin-form" method="dialog" autocomplete="off">
+        <div class="dialog-head"><h2 id="plugin-dialog-title">添加插件</h2><button type="button" class="dialog-x" data-close="plugin-dialog" aria-label="关闭">×</button></div>
+        <input id="plugin-id" name="id" type="hidden" />
+        <div class="grid-2">
+          <label><span>名称</span><input id="plugin-name" name="name" required maxlength="100" autocomplete="off" placeholder="只读诊断扩展" /></label>
+          <label><span>版本约束</span><input id="plugin-version" name="version" maxlength="60" autocomplete="off" spellcheck="false" placeholder="&gt;=1.0,&lt;2.0" /></label>
+          <label class="col-2"><span>Python Entry Point</span><input id="plugin-reference" name="reference" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="package.module:create_plugin" /></label>
+          <label class="col-2"><span>插件配置（JSON）</span><textarea id="plugin-config" name="config" rows="6" autocomplete="off" spellcheck="false">{}</textarea><small>这里只保存插件参数；密钥应继续使用环境变量引用。</small></label>
+          <label class="toggle col-2"><input id="plugin-enabled" name="enabled" type="checkbox" /><span><b>启用</b></span></label>
+        </div>
+        <p id="plugin-form-error" class="form-error" role="alert" tabindex="-1" hidden></p>
+        <div class="dialog-foot"><button type="button" class="ghost-btn" data-close="plugin-dialog">取消</button><button id="save-plugin-btn" type="submit" class="primary-btn"><span class="button-label">保存插件</span></button></div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

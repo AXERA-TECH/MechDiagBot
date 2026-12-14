@@ -1,8 +1,8 @@
 import asyncio
 from dataclasses import replace
 
-from cat_assistant.adapters.knowledge import InMemoryKnowledge, demo_documents
-from cat_assistant.adapters.telemetry import _FLEET_FAULT_POOL, demo_snapshots
+from mechdiagbot.adapters.knowledge import InMemoryKnowledge, demo_documents
+from mechdiagbot.adapters.telemetry import _FLEET_FAULT_POOL, demo_snapshots
 
 
 def test_demo_knowledge_covers_every_simulated_fault_for_its_machine():

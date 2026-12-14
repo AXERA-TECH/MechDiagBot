@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Expose the local Cat debug UI through Cloudflare Tunnel.
+# Expose the local MechDiagBot debug UI through Cloudflare Tunnel.
 #
 # This file is intentionally only a launcher. It does not install cloudflared,
 # start the local UI, or run a tunnel until a user invokes it explicitly:
@@ -13,7 +13,7 @@
 set -Eeuo pipefail
 
 MODE="${1:-quick}"
-LOCAL_URL="${CAT_DEBUG_UI_URL:-http://127.0.0.1:8765}"
+LOCAL_URL="${MECHDIAGBOT_DEBUG_UI_URL:-http://127.0.0.1:8765}"
 CLOUDFLARED_BIN="${CLOUDFLARED_BIN:-cloudflared}"
 
 usage() {
@@ -23,7 +23,7 @@ Usage:
   CLOUDFLARE_TUNNEL_TOKEN=... ./scripts/cloudflare-tunnel.sh named
 
 Environment:
-  CAT_DEBUG_UI_URL       Local service URL (default: http://127.0.0.1:8765)
+  MECHDIAGBOT_DEBUG_UI_URL       Local service URL (default: http://127.0.0.1:8765)
   CLOUDFLARED_BIN        cloudflared executable (default: cloudflared)
   CLOUDFLARE_TUNNEL_TOKEN Required by the named mode
 

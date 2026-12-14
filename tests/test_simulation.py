@@ -4,13 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cat_assistant.adapters.simulation import (
+from mechdiagbot.adapters.simulation import (
     ScenarioTelemetry,
     get_simulation_scenario,
     simulation_catalog,
 )
-from cat_assistant.bootstrap import build_demo_app
-from cat_assistant.domain.models import ResponseCategory, Utterance
+from mechdiagbot.bootstrap import build_demo_app
+from mechdiagbot.domain.models import ResponseCategory, Utterance
 
 
 class SimulationScenarioTests(unittest.IsolatedAsyncioTestCase):

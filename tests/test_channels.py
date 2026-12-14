@@ -1,7 +1,7 @@
 import asyncio
 
-from cat_assistant.channels import ChannelBridge, ChannelMessage, OneBotV11Channel, WeChatWebhookChannel
-from cat_assistant.domain.models import AssistantResponse, ResponseCategory
+from mechdiagbot.channels import ChannelBridge, ChannelMessage, OneBotV11Channel, WeChatWebhookChannel
+from mechdiagbot.domain.models import AssistantResponse, ResponseCategory
 
 
 def test_onebot_group_message_normalizes_and_sends(monkeypatch):

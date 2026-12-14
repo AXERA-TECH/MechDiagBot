@@ -4,28 +4,28 @@ import asyncio
 import unittest
 from collections.abc import Sequence
 
-from cat_assistant.adapters.events import InMemoryEventStore
-from cat_assistant.adapters.capabilities import builtin_capability_providers
-from cat_assistant.adapters.knowledge import InMemoryKnowledge, demo_documents
-from cat_assistant.adapters.model import DemoRuleBasedModel
-from cat_assistant.adapters.telemetry import InMemoryTelemetry, demo_snapshot
-from cat_assistant.adapters.tools import MachineStatusTool, ManualSearchTool
-from cat_assistant.application.events import EventRecorder
-from cat_assistant.application.capabilities import CapabilityRegistry
-from cat_assistant.application.context import ContextBuilder
-from cat_assistant.application.loop import AgentLoop
-from cat_assistant.application.orchestration import (
+from mechdiagbot.adapters.events import InMemoryEventStore
+from mechdiagbot.adapters.capabilities import builtin_capability_providers
+from mechdiagbot.adapters.knowledge import InMemoryKnowledge, demo_documents
+from mechdiagbot.adapters.model import DemoRuleBasedModel
+from mechdiagbot.adapters.telemetry import InMemoryTelemetry, demo_snapshot
+from mechdiagbot.adapters.tools import MachineStatusTool, ManualSearchTool
+from mechdiagbot.application.events import EventRecorder
+from mechdiagbot.application.capabilities import CapabilityRegistry
+from mechdiagbot.application.context import ContextBuilder
+from mechdiagbot.application.loop import AgentLoop
+from mechdiagbot.application.orchestration import (
     PlanExecutor,
     PolicyEngine,
     RuleBasedTaskPlanner,
     TaskOrchestrator,
 )
-from cat_assistant.application.query import DeterministicQueryService
-from cat_assistant.application.runner import BoundedAgentRunner
-from cat_assistant.application.tools import ToolRegistry
-from cat_assistant.application.voice import VoiceGateway
-from cat_assistant.adapters.memory import InMemoryMemoryStore, InMemorySessionStore
-from cat_assistant.domain.models import (
+from mechdiagbot.application.query import DeterministicQueryService
+from mechdiagbot.application.runner import BoundedAgentRunner
+from mechdiagbot.application.tools import ToolRegistry
+from mechdiagbot.application.voice import VoiceGateway
+from mechdiagbot.adapters.memory import InMemoryMemoryStore, InMemorySessionStore
+from mechdiagbot.domain.models import (
     ChatMessage,
     ModelReply,
     ResponseCategory,
@@ -138,8 +138,8 @@ class ArchitectureTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any(event.event_type == "model/timeout" for event in events.events))
 
     async def test_tool_timeout_is_returned_as_tool_error(self) -> None:
-        from cat_assistant.application.tools import ToolRegistry
-        from cat_assistant.domain.models import ToolExecutionContext
+        from mechdiagbot.application.tools import ToolRegistry
+        from mechdiagbot.domain.models import ToolExecutionContext
 
         tools = ToolRegistry((SlowTool(),))
         result = await tools.execute(

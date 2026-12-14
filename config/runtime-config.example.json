@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "active_model_id": "qwen3-4b",
+  "active_model_id": "qwen3-5-9b",
   "models": [
     {
-      "id": "qwen3-4b",
-      "name": "本地 Qwen3-4B",
+      "id": "qwen3-5-9b",
+      "name": "本地 Qwen3.5-9B",
       "provider": "vllm",
-      "model": "Qwen/Qwen3-4B",
+      "model": "Qwen/Qwen3.5-9B",
       "base_url": "http://127.0.0.1:8000/v1",
       "api_key_env": "",
       "temperature": 0.1,

@@ -1,9 +1,5 @@
-[build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
-name = "equip-ai-agent"
+name = "mechdiagbot"
 version = "0.1.0"
 description = "MechDiagBot: offline-first diagnostic agent for industrial equipment"
 readme = "README.md"
@@ -11,9 +7,9 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
-# Observability is opt-in: the core assistant stays dependency-free. Install
-# with `pip install 'equip-ai-agent[tracing]'` and set LANGFUSE_PUBLIC_KEY /
-# LANGFUSE_SECRET_KEY (and optionally LANGFUSE_BASE_URL) to enable Langfuse traces.
+# Observability is opt-in: the core assistant stays dependency-free. Enable with
+# `uv sync --extra tracing` and set LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY
+# (and optionally LANGFUSE_BASE_URL) to enable Langfuse traces.
 # Targets the OTEL-based SDK (v3/v4); the adapter degrades to no-op otherwise.
 tracing = ["langfuse>=3,<5"]
 # Voice is also opt-in: CLI/网页录音需要 numpy + sounddevice；本地唤醒词
@@ -26,13 +22,15 @@ voice-wake = [
     "pypinyin>=0.53",
 ]
 
-[project.scripts]
-equip = "cat_assistant.__main__:main"
-equip-ui = "cat_assistant.debug_ui:main"
-equip-voice = "cat_assistant.voice.__main__:main"
+[tool.uv]
+# 本项目按「源码 + uv 环境」方式运行：uv 只管理解释器与依赖，不构建/安装项目本身。
+# 入口：`uv run python run.py [ui|voice]`；测试：`uv run pytest`。
+package = false
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[dependency-groups]
+dev = ["pytest>=8"]
 
-[tool.setuptools.package-data]
-cat_assistant = ["ui/*.html", "ui/*.css", "ui/*.js"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# 测试以 unittest 风格编写，pytest 直接收集；src 布局需要显式加入路径。
+pythonpath = ["src"]

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cat_assistant.debug_ui import DebugRuntime, UI_ROOT
+from mechdiagbot.debug_ui import DebugRuntime, UI_ROOT
 
 
 class DebugUiTests(unittest.TestCase):
@@ -20,7 +20,7 @@ class DebugUiTests(unittest.TestCase):
                 )
                 self.assertTrue(state["capabilities"])
                 self.assertTrue(all(item["enabled"] for item in state["capabilities"]))
-                self.assertEqual(state["capabilities"][0]["owner"], "cat.core")
+                self.assertEqual(state["capabilities"][0]["owner"], "mechdiagbot.core")
                 self.assertEqual(state["configuration"]["model"]["provider"], "demo")
                 self.assertTrue(
                     state["configuration"]["runtime"]["model_config_applied"]
@@ -50,7 +50,7 @@ class DebugUiTests(unittest.TestCase):
                         "provider": "vllm",
                         "model": "Qwen/Qwen3-4B",
                         "base_url": "http://127.0.0.1:8000/v1",
-                        "api_key_env": "CAT_MODEL_API_KEY",
+                        "api_key_env": "MECHDIAGBOT_MODEL_API_KEY",
                         "temperature": 0.2,
                         "max_tokens": 1024,
                         "timeout_seconds": 30,
@@ -247,8 +247,12 @@ class DebugUiTests(unittest.TestCase):
                 runtime.close()
 
     def test_static_assets_are_packaged(self) -> None:
-        for name in ("index.html", "style.css", "app.js"):
+        for name in ("index.html", "style.css", "app.js", "voice-worklet.js"):
             self.assertTrue((UI_ROOT / name).is_file())
+        self.assertIn(
+            "registerProcessor",
+            (UI_ROOT / "voice-worklet.js").read_text(encoding="utf-8"),
+        )
 
     def test_static_ui_exposes_accessible_navigation_and_forms(self) -> None:
         html = (UI_ROOT / "index.html").read_text(encoding="utf-8")
@@ -279,17 +283,20 @@ class DebugUiTests(unittest.TestCase):
             "/api/voice/status",
             "/api/voice/speak/stream",
             "/api/voice/speak",
-            "/api/voice/transcribe",
+            "/api/voice/session",
         ):
             self.assertIn(endpoint, script)
         self.assertIn("scheduleVoicePcm", script)
+        self.assertIn("/voice-worklet.js", script)
 
-        # One click opens a hands-free session: local VAD auto-sends on
-        # pause, the reply plays, then listening resumes until the next click.
+        # One click opens a hands-free session: the browser streams 16 kHz
+        # PCM over WebSocket, the server VAD segments each utterance, and a
+        # speech_start event stops playback (barge-in) until the next click.
         self.assertIn("toggleVoiceSession", script)
-        self.assertIn("handleVoiceFrame", script)
-        self.assertIn("waitVoicePlaybackDone", script)
-        self.assertIn("resumeVoiceListening", script)
+        self.assertIn("handleVoiceEvent", script)
+        self.assertIn("runVoiceTurn", script)
+        self.assertIn("speech_start", script)
+        self.assertIn("AudioWorklet", script)
         self.assertNotIn("按住麦克风", html)
         self.assertNotIn("按住麦克风", script)
 

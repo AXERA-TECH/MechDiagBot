@@ -5,26 +5,26 @@ import unittest
 from collections.abc import Sequence
 from pathlib import Path
 
-from cat_assistant.adapters.capabilities import builtin_capability_providers
-from cat_assistant.adapters.events import InMemoryEventStore
-from cat_assistant.adapters.knowledge import InMemoryKnowledge, demo_documents
-from cat_assistant.adapters.memory import InMemoryMemoryStore, InMemorySessionStore
-from cat_assistant.adapters.telemetry import demo_snapshot
-from cat_assistant.application.capabilities import (
+from mechdiagbot.adapters.capabilities import builtin_capability_providers
+from mechdiagbot.adapters.events import InMemoryEventStore
+from mechdiagbot.adapters.knowledge import InMemoryKnowledge, demo_documents
+from mechdiagbot.adapters.memory import InMemoryMemoryStore, InMemorySessionStore
+from mechdiagbot.adapters.telemetry import demo_snapshot
+from mechdiagbot.application.capabilities import (
     CapabilityRegistry,
     capability_tool_name,
 )
-from cat_assistant.application.context import ContextBuilder
-from cat_assistant.application.events import EventRecorder
-from cat_assistant.application.query import DeterministicQueryService
-from cat_assistant.application.runner import BoundedAgentRunner
-from cat_assistant.application.orchestration import (
+from mechdiagbot.application.context import ContextBuilder
+from mechdiagbot.application.events import EventRecorder
+from mechdiagbot.application.query import DeterministicQueryService
+from mechdiagbot.application.runner import BoundedAgentRunner
+from mechdiagbot.application.orchestration import (
     RuleBasedTaskPlanner,
     ToolCallingTaskPlanner,
 )
-from cat_assistant.application.tools import ToolRegistry
-from cat_assistant.bootstrap import build_demo_app
-from cat_assistant.domain.models import (
+from mechdiagbot.application.tools import ToolRegistry
+from mechdiagbot.bootstrap import build_demo_app
+from mechdiagbot.domain.models import (
     ChatMessage,
     ModelReply,
     ResponseCategory,

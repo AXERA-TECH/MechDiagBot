@@ -7,11 +7,11 @@
     "frame_ms": 20
   },
   "vad": {
-    "silence_ms": 300,
+    "silence_ms": 600,
     "min_speech_ms": 300,
     "max_utterance_s": 15,
     "pre_roll_ms": 300,
-    "energy_threshold": 0.0025,
+    "energy_threshold": 0.02,
     "noise_ratio": 2.0
   },
   "wake": {
@@ -54,6 +54,8 @@
   "session": {
     "machine_id": "cat-306-demo",
     "operator_id": "voice-operator",
-    "session_id": ""
+    "session_id": "",
+    "barge_in": true,
+    "barge_in_confirm_ms": 600
   }
 }

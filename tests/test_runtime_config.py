@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cat_assistant.adapters.runtime_config import RuntimeConfigStore
-from cat_assistant.bootstrap import build_demo_app
+from mechdiagbot.adapters.runtime_config import RuntimeConfigStore
+from mechdiagbot.bootstrap import build_demo_app
 
 
 class RuntimeConfigStoreTests(unittest.TestCase):

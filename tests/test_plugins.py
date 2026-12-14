@@ -3,19 +3,19 @@ from __future__ import annotations
 import unittest
 from typing import Any
 
-from cat_assistant.adapters.events import InMemoryEventStore
-from cat_assistant.application.capabilities import CapabilityExecutionContext, CapabilityRegistry
-from cat_assistant.application.events import EventRecorder
-from cat_assistant.application.plugins import (
+from mechdiagbot.adapters.events import InMemoryEventStore
+from mechdiagbot.application.capabilities import CapabilityExecutionContext, CapabilityRegistry
+from mechdiagbot.application.events import EventRecorder
+from mechdiagbot.application.plugins import (
     PluginContext,
     PluginManager,
     PluginManifest,
     ServiceRegistry,
 )
-from cat_assistant.application.tools import ToolRegistry
-from cat_assistant.domain.models import ToolExecutionContext, ToolSpec
-from cat_assistant.domain.capabilities import CapabilityDescriptor, CapabilityResult
-from cat_assistant.domain.plans import TaskStep
+from mechdiagbot.application.tools import ToolRegistry
+from mechdiagbot.domain.models import ToolExecutionContext, ToolSpec
+from mechdiagbot.domain.capabilities import CapabilityDescriptor, CapabilityResult
+from mechdiagbot.domain.plans import TaskStep
 
 
 class PingTool:

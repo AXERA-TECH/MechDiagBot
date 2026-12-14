@@ -3,13 +3,13 @@ from __future__ import annotations
 import dataclasses
 import unittest
 
-from cat_assistant.adapters.telemetry import (
+from mechdiagbot.adapters.telemetry import (
     DemoFleetTelemetry,
     _FLEET_FAULT_POOL,
     demo_snapshots,
     fault_code_catalog,
 )
-from cat_assistant.domain.models import MachineSnapshot
+from mechdiagbot.domain.models import MachineSnapshot
 
 
 def _dot_tone(machine: MachineSnapshot) -> str:

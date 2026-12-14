@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import io
 import json
 import os
@@ -15,10 +16,11 @@ from unittest import mock
 try:
     import numpy as np
 
-    from cat_assistant.domain.models import AssistantResponse, ResponseCategory, Utterance
-    from cat_assistant.voice.asr import QwenAsrClient
-    from cat_assistant.voice.audio import NullSink, WavFileSource, WavSink
-    from cat_assistant.voice.config import (
+    from mechdiagbot.domain.models import AssistantResponse, ResponseCategory, Utterance
+    from mechdiagbot.voice.asr import QwenAsrClient
+    from mechdiagbot.voice.audio import NullSink, WavFileSource, WavSink
+    from mechdiagbot.voice.config import (
+        DEFAULT_REF_AUDIO,
         AsrSettings,
         AudioSettings,
         SessionSettings,
@@ -27,9 +29,9 @@ try:
         WakeSettings,
         load_voice_config,
     )
-    from cat_assistant.voice.http import VoiceServiceError, endpoint_for
-    from cat_assistant.voice.loop import VoiceLoop
-    from cat_assistant.voice.pcm import (
+    from mechdiagbot.voice.http import VoiceServiceError, endpoint_for
+    from mechdiagbot.voice.loop import VoiceLoop
+    from mechdiagbot.voice.pcm import (
         AudioFrame,
         StreamResampler,
         VoiceUtterance,
@@ -41,10 +43,10 @@ try:
         wav_bytes,
         write_wav,
     )
-    from cat_assistant.voice.tts import SentenceSplitter, VoxCpmClient, clean_for_speech
-    from cat_assistant.voice.vad import EnergyVad, build_segmenter
-    from cat_assistant.voice.wake import NullWakeDetector
-    from cat_assistant.voice.web import WebVoiceService
+    from mechdiagbot.voice.tts import SentenceSplitter, VoxCpmClient, clean_for_speech
+    from mechdiagbot.voice.vad import EnergyVad, build_segmenter
+    from mechdiagbot.voice.wake import NullWakeDetector
+    from mechdiagbot.voice.web import WebVoiceService
 
     VOICE_READY = True
 except ImportError:  # numpy 是可选语音依赖；缺失时跳过语音测试。
@@ -245,6 +247,48 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(config.session.machine_id, "cat-999")
             self.assertEqual(config.source_path, path)
 
+    def test_bundled_reference_audio_is_default(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            config = load_voice_config("/nonexistent/voice.json")
+        self.assertTrue(DEFAULT_REF_AUDIO.is_file())
+        self.assertEqual(config.tts.ref_audio, str(DEFAULT_REF_AUDIO))
+
+    def test_empty_ref_audio_falls_back_to_bundled_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "voice.json"
+            path.write_text(
+                json.dumps({"tts": {"ref_audio": ""}}), encoding="utf-8"
+            )
+            with mock.patch.dict(os.environ, {}, clear=True):
+                config = load_voice_config(path)
+        self.assertEqual(config.tts.ref_audio, str(DEFAULT_REF_AUDIO))
+
+    def test_session_barge_in_settings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "voice.json"
+            path.write_text(
+                json.dumps(
+                    {"session": {"barge_in": False, "barge_in_confirm_ms": 450}}
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.dict(os.environ, {}, clear=True):
+                config = load_voice_config(path)
+        self.assertFalse(config.session.barge_in)
+        self.assertEqual(config.session.barge_in_confirm_ms, 450)
+
+        with mock.patch.dict(
+            os.environ,
+            {
+                "MECHDIAGBOT_VOICE_BARGE_IN": "true",
+                "MECHDIAGBOT_VOICE_BARGE_IN_CONFIRM_MS": "700",
+            },
+            clear=True,
+        ):
+            config = load_voice_config(path)
+        self.assertTrue(config.session.barge_in)
+        self.assertEqual(config.session.barge_in_confirm_ms, 700)
+
     def test_environment_overrides_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "voice.json"
@@ -254,8 +298,8 @@ class ConfigTests(unittest.TestCase):
             )
             env = {
                 "ASR_BASE_URL": "http://env:2/v1",
-                "CAT_VOICE_SAMPLE_RATE": "48000",
-                "CAT_VOICE_WAKE_PROVIDER": "none",
+                "MECHDIAGBOT_VOICE_SAMPLE_RATE": "48000",
+                "MECHDIAGBOT_VOICE_WAKE_PROVIDER": "none",
                 "VOXCPM_STREAMING": "false",
             }
             with mock.patch.dict(os.environ, env, clear=True):
@@ -376,6 +420,28 @@ class TtsClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["model"], "voxcpm2")
         self.assertEqual(payload["voice"], "default")
         self.assertEqual(payload["ref_text"], "参考音色")
+
+    async def test_reference_audio_is_sent_as_base64_wav(self):
+        from mechdiagbot.voice.tts import VoxCpmClient
+
+        wav_source = wav_bytes(np.zeros(480, dtype="<i2").tobytes(), 48_000)
+        base, records, server, thread = _serve(
+            lambda record: (200, "audio/wav", wav_source)
+        )
+        self.addCleanup(thread.join, 2)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+
+        client = VoxCpmClient(
+            self._settings(base, ref_audio=str(DEFAULT_REF_AUDIO)),
+            output_sample_rate=24_000,
+        )
+        await client.synthesize("你好。")
+        payload = json.loads(records[0]["body"])
+        self.assertTrue(payload["ref_audio"].startswith("UklGR"))
+        self.assertEqual(
+            base64.b64decode(payload["ref_audio"])[:4], b"RIFF"
+        )
 
     async def test_stream_falls_back_to_wav_body(self):
         wav_source = wav_bytes(np.zeros(480, dtype="<i2").tobytes(), 48_000)
@@ -695,7 +761,7 @@ class DebugRuntimeVoiceTests(unittest.TestCase):
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
 
-        from cat_assistant.debug_ui import DebugRuntime
+        from mechdiagbot.debug_ui import DebugRuntime
 
         with tempfile.TemporaryDirectory() as tmp:
             voice_config = Path(tmp) / "voice-config.json"
@@ -747,7 +813,7 @@ class DebugRuntimeVoiceTests(unittest.TestCase):
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
 
-        from cat_assistant.debug_ui import DebugRuntime
+        from mechdiagbot.debug_ui import DebugRuntime
 
         with tempfile.TemporaryDirectory() as tmp:
             voice_config = Path(tmp) / "voice-config.json"
@@ -792,7 +858,7 @@ class DebugRuntimeVoiceTests(unittest.TestCase):
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
 
-        from cat_assistant.debug_ui import DebugRuntime
+        from mechdiagbot.debug_ui import DebugRuntime
 
         with tempfile.TemporaryDirectory() as tmp:
             voice_config = Path(tmp) / "voice-config.json"

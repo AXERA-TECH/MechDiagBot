@@ -5,30 +5,30 @@ from collections.abc import Sequence
 from dataclasses import replace
 from typing import Any
 
-from cat_assistant.application.capabilities import (
+from mechdiagbot.application.capabilities import (
     CapabilityExecutionContext,
     CapabilityRegistry,
 )
-from cat_assistant.application.orchestration import (
+from mechdiagbot.application.orchestration import (
     RuleBasedTaskPlanner,
     ToolCallingTaskPlanner,
 )
-from cat_assistant.domain.capabilities import (
+from mechdiagbot.domain.capabilities import (
     Artifact,
     CapabilityDescriptor,
     CapabilityResult,
 )
-from cat_assistant.domain.models import (
+from mechdiagbot.domain.models import (
     ChatMessage,
     ModelReply,
     ToolCall,
     ToolSpec,
     Utterance,
 )
-from cat_assistant.domain.plans import TaskStep
-from cat_assistant.adapters.knowledge import demo_documents
-from cat_assistant.adapters.telemetry import demo_snapshot
-from cat_assistant.adapters.capabilities import _format_diagnosis, _scope_current_fault_hits
+from mechdiagbot.domain.plans import TaskStep
+from mechdiagbot.adapters.knowledge import demo_documents
+from mechdiagbot.adapters.telemetry import demo_snapshot
+from mechdiagbot.adapters.capabilities import _format_diagnosis, _scope_current_fault_hits
 
 
 class IndicatorProvider:
@@ -259,7 +259,7 @@ class CapabilityTests(unittest.IsolatedAsyncioTestCase):
     async def test_builtin_menu_is_trimmed_and_descriptions_are_chinese(self) -> None:
         # Guards the actual product config: which built-ins the model may pick and
         # that their model-facing descriptions are Chinese.
-        from cat_assistant.adapters.capabilities import (
+        from mechdiagbot.adapters.capabilities import (
             ActionProposalProvider,
             DeterministicResponseProvider,
             DiagnosticAgentProvider,

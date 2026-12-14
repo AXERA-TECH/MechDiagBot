@@ -7,10 +7,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from cat_assistant.adapters.tracing import RecordingTracer, TracedLanguageModel
-from cat_assistant.application.tracing import bind, current_node, span, unbind
-from cat_assistant.bootstrap import _tracer_from_env, build_demo_app
-from cat_assistant.domain.models import ChatMessage, ModelReply, ToolSpec, Utterance
+from mechdiagbot.adapters.tracing import RecordingTracer, TracedLanguageModel
+from mechdiagbot.application.tracing import bind, current_node, span, unbind
+from mechdiagbot.bootstrap import _tracer_from_env, build_demo_app
+from mechdiagbot.domain.models import ChatMessage, ModelReply, ToolSpec, Utterance
 
 
 class _FakeModel:
@@ -247,13 +247,13 @@ class TurnTracingIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
 class TracerConfigTests(unittest.IsolatedAsyncioTestCase):
     async def test_env_without_keys_selects_noop_tracer(self) -> None:
-        from cat_assistant.application.tracing import NoOpTracer
+        from mechdiagbot.application.tracing import NoOpTracer
 
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertIsInstance(_tracer_from_env(), NoOpTracer)
 
     async def test_langfuse_tracer_requires_optional_package(self) -> None:
-        from cat_assistant.adapters.tracing import LangfuseTracer
+        from mechdiagbot.adapters.tracing import LangfuseTracer
 
         try:
             import langfuse  # noqa: F401
@@ -301,7 +301,7 @@ class LangfuseAdapterMappingTests(unittest.IsolatedAsyncioTestCase):
     """The adapter must speak the v4 start_observation / update / end API."""
 
     async def test_maps_tree_onto_v4_observation_api(self) -> None:
-        from cat_assistant.adapters.tracing import _LangfuseNode, _start_child
+        from mechdiagbot.adapters.tracing import _LangfuseNode, _start_child
 
         client = _FakeLangfuseClient()
         root = _LangfuseNode(
@@ -332,7 +332,7 @@ class LangfuseAdapterMappingTests(unittest.IsolatedAsyncioTestCase):
 
 class LoadEnvFileTests(unittest.IsolatedAsyncioTestCase):
     async def test_loads_missing_keys_without_overriding_existing(self) -> None:
-        from cat_assistant.bootstrap import load_env_file
+        from mechdiagbot.bootstrap import load_env_file
 
         with tempfile.TemporaryDirectory() as directory:
             env_path = Path(directory) / ".env"
@@ -357,13 +357,13 @@ class LoadEnvFileTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("LANGFUSE_HOST", os.environ)
 
     async def test_absent_file_is_a_noop(self) -> None:
-        from cat_assistant.bootstrap import load_env_file
+        from mechdiagbot.bootstrap import load_env_file
 
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertIsNone(load_env_file(Path("/nonexistent/does-not-exist.env")))
 
     async def test_default_search_finds_config_env(self) -> None:
-        from cat_assistant.bootstrap import load_env_file
+        from mechdiagbot.bootstrap import load_env_file
 
         with tempfile.TemporaryDirectory() as directory:
             config_dir = Path(directory) / "config"
